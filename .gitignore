@@ -1,0 +1,11 @@
+# Fichiers objets et exécutables
+*.o
+*.out
+*.exe
+algo_genetique
+test_*
+
+# Dossiers éditeurs et système
+.vscode/
+.idea/
+.DS_Store
