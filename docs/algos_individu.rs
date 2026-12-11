@@ -39,4 +39,27 @@ libererIndiv (individu : Liste)
         FinTantQue
     Fin
 
-copierIndiv 
+copierIndiv (Individu : Liste) : Liste
+Nouveau : Liste 
+Début 
+Si Liste EstVide(Individu) Alors 
+    Renvoyer Vide 
+Sinon 
+    Allouer(Nouveau)
+    Nouveau.valeur<-Individu.valeur
+    Nouveau.suivant<-copierIndiv(Individu.suivant)
+    Renvoyer Nouveau
+FinSi
+Fin
+
+decoderIndiv (Individu : Liste) : Liste
+i : Entier
+resultat : Entier
+Début 
+    i <- 0
+    TantQue !EstVide(Individu) Alors
+        resultat += 2**i 
+        i=i+1
+    FinTantQue
+    Retourner resultat
+Fin
