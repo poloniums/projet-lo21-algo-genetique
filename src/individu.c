@@ -1,15 +1,16 @@
 #include <stdlib.h>
 #include <math.h>
+#include "type.h"
 #include "individu.h"
 
-Liste initIndivIter(int longueur_individu) {
-    if (longueur_individu <= 0) {
+Individu initIndivIter(int longIndiv) {
+    if (longIndiv <= 0) {
         return NULL;
     }
 
-    Liste tete = NULL;
-    for (int i = 0; i < longueur_individu; i++) {
-        Liste nouveau = (Liste)malloc(sizeof(Noeud_Bit));
+    Individu tete = NULL;
+    for (int i = 0; i < longIndiv; i++) {
+        Individu nouveau = (Individu)malloc(sizeof(NoeudBit));
         if (nouveau == NULL) {
             libererIndiv(tete);
             return NULL;
@@ -22,85 +23,85 @@ Liste initIndivIter(int longueur_individu) {
     return tete;
 }
 
-Liste initIndivRec(int longueur_individu) {
-    if (longueur_individu <= 0) {
+Individu initIndivRec(int longIndiv) {
+    if (longIndiv <= 0) {
         return NULL;
     }
 
-    Liste nouveau = (Liste)malloc(sizeof(Noeud_Bit));
+    Individu nouveau = (Individu)malloc(sizeof(NoeudBit));
     if (nouveau == NULL) {
         return NULL;
     }
 
     nouveau->bit = rand() % 2;
-    nouveau->suivant = initIndivRec(longueur_individu - 1);
+    nouveau->suivant = initIndivRec(longIndiv - 1);
 
     return nouveau;
 }
 
-void libererIndiv(Liste individu) {
-    Liste courant;
-    while (individu != NULL) {
-        courant = individu;
-        individu = individu->suivant;
+void libererIndiv(Individu indiv) {
+    Individu courant;
+    while (indiv != NULL) {
+        courant = indiv;
+        indiv = indiv->suivant;
         free(courant);
     }
 }
 
-Liste copierIndiv(Liste individu) {
-    if (individu == NULL) {
+Individu copierIndiv(Individu indiv) {
+    if (indiv == NULL) {
         return NULL;
     }
 
-    Liste nouveau = (Liste)malloc(sizeof(Noeud_Bit));
+    Individu nouveau = (Individu)malloc(sizeof(NoeudBit));
     if (nouveau == NULL) {
         return NULL;
     }
 
-    nouveau->bit = individu->bit;
-    nouveau->suivant = copierIndiv(individu->suivant);
+    nouveau->bit = indiv->bit;
+    nouveau->suivant = copierIndiv(indiv->suivant);
 
     return nouveau;
 }
 
-int decoderIndiv(Liste individu) {
-    int resultat = 0;
-    int puissance = 1;
+unsigned long decoderIndiv(Individu indiv) {
+    unsigned long resultat = 0;
+    unsigned long puissance = 1;
 
-    while (individu != NULL) {
-        if (individu->bit == 1) {
+    while (indiv != NULL) {
+        if (indiv->bit == 1) {
             resultat += puissance;
         }
         puissance *= 2;
-        individu = individu->suivant;
+        indiv = indiv->suivant;
     }
 
     return resultat;
 }
 
-double qualiteIndivF1(Liste individu, int longIndiv, double A, double B) {
-    int Y = decoderIndiv(individu);
+double qualiteIndivF1(Individu indiv, int longIndiv, double A, double B) {
+    unsigned long Y = decoderIndiv(indiv);
     double X = ((double)Y / pow(2.0, longIndiv)) * (B - A) + A;
     double resultat = -(X * X);
 
     return resultat;
 }
 
-void croiserIndiv(Liste individu1, Liste individu2, double pCroise) {
-    while (individu1 != NULL && individu2 != NULL) {
+void croiserIndiv(Individu indiv1, Individu indiv2, double pCroise) {
+    while (indiv1 != NULL && indiv2 != NULL) {
         double aleatoire = (double)rand() / RAND_MAX;
         if (aleatoire < pCroise) {
-            int tempBit = individu1->bit;
-            individu1->bit = individu2->bit;
-            individu2->bit = tempBit;
+            int tempBit = indiv1->bit;
+            indiv1->bit = indiv2->bit;
+            indiv2->bit = tempBit;
         }
-        individu1 = individu1->suivant;
-        individu2 = individu2->suivant;
+        indiv1 = indiv1->suivant;
+        indiv2 = indiv2->suivant;
     }
 }
 
-double qualiteIndivF2(Liste individu, int longIndiv, double A, double B) {
-    int Y = decoderIndiv(individu);
+double qualiteIndivF2(Individu indiv, int longIndiv, double A, double B) {
+    int Y = decoderIndiv(indiv);
     double X = ((double)Y / pow(2.0, longIndiv)) * (B - A) + A;
     double resultat = -log(X);
 
