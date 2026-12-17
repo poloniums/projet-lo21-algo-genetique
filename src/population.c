@@ -62,3 +62,35 @@ void libererPop(Population pop) {
     }
 }
 
+
+/* Garde les tSelect premiers individus et complète la liste par recopie. */
+Population selectionnerPop(Population pop, int tSelect, int taillePop) {
+    NoeudIndividu* dest = pop;
+    NoeudIndividu* src = pop;
+    int i;
+    int k = 0;
+
+    /* Rien à faire si tSelect est hors limites */
+    if (tSelect <= 0 || tSelect >= taillePop)
+        return pop;
+
+    /* Placer dest sur le premier maillon à remplacer (numéro tSelect) */
+    for (i = 0; i < tSelect; i++) {
+        dest = dest->suivant;
+    }
+
+    /* Remplacer chaque maillon restant par une copie d'un des meilleurs */
+    while (dest != NULL) {
+        libererIndiv(dest->indiv);
+        dest->indiv = copierIndiv(src->indiv);
+        src = src->suivant;
+        k++;
+        if (k == tSelect) {
+            src = pop;
+            k = 0;
+        }
+        dest = dest->suivant;
+    }
+    return pop;
+}
+
