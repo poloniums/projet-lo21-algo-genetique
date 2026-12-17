@@ -94,3 +94,44 @@ Population selectionnerPop(Population pop, int tSelect, int taillePop) {
     return pop;
 }
 
+/* Renvoie l'individu situé au rang r (0 = premier) de la population. */
+static Individu individuAuRang(Population pop, int r) {
+    int i;
+    for (i = 0; i < r; i++) {
+        pop = pop->suivant;
+    }
+    return pop->indiv;
+}
+
+/* Ajoute indiv en tête de la population et renvoie la nouvelle tête. */
+static Population ajouterIndiv(Population pop, Individu indiv) {
+    NoeudIndividu* nouveau = malloc(sizeof(NoeudIndividu));
+    if (nouveau == NULL) return pop;
+    nouveau->indiv = indiv;
+    nouveau->suivant = pop;
+    return nouveau;
+}
+
+/* Crée P2 en croisant deux à deux des individus tirés au hasard dans P1. */
+Population croiserPop(Population pop, int taillePop, double pCroise) {
+    Population nouvelle = NULL;
+    int nb = 0;
+    Individu e1;
+    Individu e2;
+
+    while (nb < taillePop) {
+        e1 = copierIndiv(individuAuRang(pop, rand() % taillePop));
+        e2 = copierIndiv(individuAuRang(pop, rand() % taillePop));
+        croiserIndiv(e1, e2, pCroise);
+        nouvelle = ajouterIndiv(nouvelle, e1);
+        nb++;
+        if (nb < taillePop) {
+            nouvelle = ajouterIndiv(nouvelle, e2);
+            nb++;
+        } else {
+            libererIndiv(e2);   /* taillePop impair : e2 en trop */
+        }
+    }
+    libererPop(pop);            /* on libère l'ancienne population */
+    return nouvelle;
+}
