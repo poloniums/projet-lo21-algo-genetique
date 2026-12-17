@@ -2,6 +2,38 @@
 #include "population.h"
 #include "individu.h"
 
+static double qualite(Individu indiv, int longIndiv, double A, double B, int numF) {
+    if (numF == 1) return qualiteIndivF1(indiv, longIndiv, A, B);
+    return qualiteIndivF2(indiv, longIndiv, A, B);
+}
+
+static void echanger(NoeudIndividu* a, NoeudIndividu* b) {
+    Individu tmp = a->indiv;
+    a->indiv = b->indiv;
+    b->indiv = tmp;
+}
+
+static void quicksortRec(NoeudIndividu* debut, NoeudIndividu* fin,
+                         int longIndiv, double A, double B, int numF) {
+    if (debut == fin || debut->suivant == fin)
+        return;                                   /* 0 ou 1 élément */
+
+    double qPivot = qualite(debut->indiv, longIndiv, A, B, numF);
+    NoeudIndividu* sep = debut;
+
+    for (NoeudIndividu* p = debut->suivant; p != fin; p = p->suivant) {
+        if (qualite(p->indiv, longIndiv, A, B, numF) > qPivot) {
+            sep = sep->suivant;
+            echanger(sep, p);
+        }
+    }
+    echanger(debut, sep);                         /* le pivot est à sa place */
+
+    /* on trie les deux sous-listes */ 
+    quicksortRec(debut, sep, longIndiv, A, B, numF);
+    quicksortRec(sep->suivant, fin, longIndiv, A, B, numF);
+}
+
 Population initPopAleatoire(int taillePop, int longIndiv) {
     Population pop = NULL;                    /* liste vide au départ */
     for (int i = 0; i < taillePop; i++) {
@@ -13,6 +45,14 @@ Population initPopAleatoire(int taillePop, int longIndiv) {
     return pop;
 }
 
+
+Population trierPopQuicksort(Population pop, int longIndiv, double A, double B, int numF) {
+    quicksortRec(pop, NULL, longIndiv, A, B, numF);
+    return pop;
+}
+
+
+
 void libererPop(Population pop) {
     while (pop != NULL) {
         NoeudIndividu* suivant = pop->suivant; /* garder la suite avant de libérer */
@@ -21,3 +61,4 @@ void libererPop(Population pop) {
         pop = suivant;
     }
 }
+
