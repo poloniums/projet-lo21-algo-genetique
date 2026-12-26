@@ -19,8 +19,7 @@ Dans les complexités : n = taillePop et m = longIndiv.
 ================================================================
 1. initPopAleatoire
 
-Problème
-Écrire l'algorithme d'un sous-programme qui crée une population
+Rôle : crée une population
 d'individus aléatoires.
 
 Lexique – Documentation
@@ -51,8 +50,7 @@ Complexité : o(n x m)
 ================================================================
 2. libererPop
 
-Problème
-Écrire l'algorithme d'un sous-programme qui libère la mémoire occupée
+Rôle : libère la mémoire occupée
 par une population.
 
 Lexique – Documentation
@@ -77,8 +75,7 @@ Complexité : o(n x m)
 ================================================================
 3. qualite
 
-Problème
-Écrire l'algorithme d'un sous-programme qui calcule la qualité d'un
+Rôle : calcule la qualité d'un
 individu avec la fonction f1 ou f2.
 
 Lexique – Documentation
@@ -105,8 +102,7 @@ Complexité : o(m)
 ================================================================
 4. trierPopQuicksort
 
-Problème
-Écrire l'algorithme d'un sous-programme qui trie une population par
+Rôle : trie une population par
 qualité décroissante avec la méthode Quicksort.
 
 Lexique – Documentation
@@ -158,8 +154,7 @@ Complexité : o(n x log(n)) calculs de qualité en moyenne, o(n²) au pire
 ================================================================
 5. selectionnerPop
 
-Problème
-Écrire l'algorithme d'un sous-programme qui conserve les tSelect
+Rôle : conserve les tSelect
 meilleurs individus et complète la population en les recopiant.
 Exemple avec tSelect = 4
 En entrée : 7 6 5 4 3 2 1
@@ -207,8 +202,7 @@ Complexité : o(n x m)
 ================================================================
 6. croiserPop
 
-Problème
-Écrire l'algorithme d'un sous-programme qui crée une population P2 en
+Rôle : crée une population P2 en
 croisant deux à deux des individus tirés au hasard dans une population P1.
 
 Lexique – Documentation
