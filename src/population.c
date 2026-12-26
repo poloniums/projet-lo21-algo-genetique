@@ -38,6 +38,10 @@ Population initPopAleatoire(int taillePop, int longIndiv) {
     Population pop = NULL;                    /* liste vide au départ */
     for (int i = 0; i < taillePop; i++) {
         NoeudIndividu* nouveau = malloc(sizeof(NoeudIndividu));
+        if (nouveau == NULL) {
+            libererPop(pop);
+            return NULL;
+        }
         nouveau->indiv = initIndivIter(longIndiv); /* individu aléatoire */
         nouveau->suivant = pop;               /* pointe vers l'ancien premier */
         pop = nouveau;                        /* devient le nouveau premier */
