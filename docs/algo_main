@@ -1,0 +1,55 @@
+Algorithme : main
+
+Données :
+Aucune (les paramètres sont tirés aléatoirement ou fixés dans le programme : intervalle [A, B] et choix de la fonction numF).
+
+Résultat :
+Affichage de la valeur décodée et de la qualité du meilleur individu de la population finale (code de retour : 0).
+
+Lexique :
+- longIndiv    : entier (longueur en bits d'un individu, entre 1 et 8)
+- pCroise      : réel (probabilité de croisement d'un bit, fixée à 0.5)
+- TaillePop    : entier (nombre d'individus dans la population, entre 20 et 200)
+- pSelect      : entier (pourcentage d'individus sélectionnés, entre 10 et 90)
+- tSelect      : entier (nombre d'individus conservés à chaque sélection)
+- nGen         : entier (nombre de générations, entre 20 et 200)
+- i            : entier (compteur de boucle pour les générations)
+- A, B         : réels (bornes de l'intervalle d'étude, ex. -1.0 et 1.0 pour f1)
+- numF         : entier (identifiant de la fonction de qualité : 1 pour f1, autre valeur pour f2)
+- pop          : Population (liste chaînée des individus)
+- valeurIndiv  : entier naturel long (unsigned long, valeur décodée du meilleur individu)
+- qualiteIndiv : réel (double, qualité du meilleur individu)
+
+Algorithme :
+Début
+    Initialiser le générateur aléatoire avec l'heure courante (srand)
+
+    longIndiv  ← entier aléatoire dans [1, 8]
+    pCroise    ← 0.5
+    TaillePop  ← entier aléatoire dans [20, 200]
+    pSelect    ← entier aléatoire dans [10, 90]
+    tSelect    ← (TaillePop × pSelect) div 100
+    nGen       ← entier aléatoire dans [20, 200]
+    A          ← -1.0
+    B          ← 1.0
+    numF       ← 1
+
+    pop ← initPopAleatoire(TaillePop, longIndiv)
+
+    Pour i allant de 0 à nGen - 1 faire
+        pop ← croiserPop(pop, TaillePop, pCroise)
+        pop ← trierPopQuicksort(pop, longIndiv, A, B, numF)
+        pop ← selectionnerPop(pop, tSelect, TaillePop)
+    Fin Pour
+
+    pop ← trierPopQuicksort(pop, longIndiv, A, B, numF)
+
+    valeurIndiv  ← decoderIndiv(pop->indiv)
+    qualiteIndiv ← qualiteIndivF1(pop->indiv, longIndiv, A, B)
+
+    Afficher "Valeur de l'individu le plus performant : ", valeurIndiv
+    Afficher "Qualité de l'individu le plus performant : ", qualiteIndiv
+
+    libererPop(pop)
+    Retourner 0
+Fin

@@ -1,0 +1,212 @@
+================================================================================
+Algorithme : initIndivIter (longueur_individu : Entier) : Liste
+
+Données :
+- longueur_individu : Entier (nombre de bits de l'individu à créer)
+
+Résultat :
+- tête : Liste (liste chaînée de bits générée aléatoirement, ou Vide si longueur_individu <= 0)
+
+Lexique :
+- i       : Entier (compteur de boucle)
+- tête    : Liste (pointeur vers le premier maillon de la liste)
+- nouveau : Liste (nouveau maillon Noeud_Bit alloué)
+
+Algorithme :
+Début
+    Si longueur_individu <= 0 Alors
+        renvoyer Vide
+    FinSi
+    tête <- Vide
+    Pour i <- 1 à longueur_individu Faire
+        nouveau <- Allouer(Noeud_Bit)
+        nouveau.bit <- ValeurAleatoire(0, 1)
+        nouveau.suivant <- tête
+        tête <- nouveau
+    FinPour
+    Renvoyer tête
+Fin
+
+
+================================================================================
+Algorithme : initIndivRec (longueur_individu : Entier) : Liste
+
+Données :
+- longueur_individu : Entier (nombre de bits restants à créer)
+
+Résultat :
+- nouveau : Liste (liste chaînée de bits générée récursivement, ou Vide si longueur_individu <= 0)
+
+Lexique :
+- nouveau : Liste (nouveau maillon Noeud_Bit alloué)
+
+Algorithme :
+Début
+    Si longueur_individu <= 0 Alors
+        renvoyer Vide
+    Sinon
+        nouveau <- Allouer(Noeud_Bit)
+        nouveau.bit <- ValeurAleatoire(0, 1)
+        nouveau.suivant <- initIndivRec(longueur_individu - 1)
+        renvoyer nouveau
+    FinSi
+Fin
+
+
+================================================================================
+Algorithme : libererIndiv (individu : Liste)
+
+Données :
+- individu : Liste (pointeur vers la tête de la liste à libérer)
+
+Résultat :
+Aucun (libère la mémoire occupée par tous les maillons de la liste).
+
+Lexique :
+- courant : Liste (maillon temporaire conservé avant la libération)
+
+Algorithme :
+Début
+    TantQue individu != Vide Faire
+        courant <- individu
+        individu <- individu.suivant
+        libérer(courant)
+    FinTantQue
+Fin
+
+
+================================================================================
+Algorithme : copierIndiv (Individu : Liste) : Liste
+
+Données :
+- Individu : Liste (liste chaînée de bits à dupliquer)
+
+Résultat :
+- Nouveau : Liste (copie indépendante de la liste Individu, ou Vide si elle est vide)
+
+Lexique :
+- Nouveau : Liste (nouveau maillon alloué pour la copie)
+
+Algorithme :
+Début
+    Si EstVide(Individu) Alors
+        Renvoyer Vide
+    Sinon
+        Allouer(Nouveau)
+        Nouveau.bit <- Individu.bit
+        Nouveau.suivant <- copierIndiv(Individu.suivant)
+        Renvoyer Nouveau
+    FinSi
+Fin
+
+
+================================================================================
+Algorithme : decoderIndiv (Individu : Liste) : Entier
+
+Données :
+- Individu : Liste (liste chaînée de bits représentant un entier en binaire)
+
+Résultat :
+- resultat : Entier (valeur décimale correspondante à la suite de bits)
+
+Lexique :
+- i        : Entier (rang du bit courant, puissance de 2)
+- resultat : Entier (accumulateur de la valeur décodée)
+
+Algorithme :
+Début
+    resultat <- 0
+    i <- 0
+    TantQue !EstVide(Individu) Faire
+        Si Individu.bit = 1 Alors
+            resultat <- resultat + 2^i
+        FinSi
+        i <- i + 1
+        Individu <- Individu.suivant
+    FinTantQue
+    Retourner resultat
+Fin
+
+
+================================================================================
+Algorithme : qualiteIndivF1 (Individu : Liste, longIndiv : Entier, A : Réel, B : Réel) : Réel
+
+Données :
+- Individu  : Liste (individu à évaluer)
+- longIndiv : Entier (longueur en bits de l'individu)
+- A, B      : Réels (bornes de l'intervalle d'étude [A, B])
+
+Résultat :
+- resultat : Réel (qualité de l'individu selon f1(X) = -X^2)
+
+Lexique :
+- Y        : Entier (valeur décodée de l'individu)
+- X        : Réel (valeur transposée dans l'intervalle [A, B[)
+- resultat : Réel (valeur calculée de la fonction de qualité)
+
+Algorithme :
+Début
+    Y <- decoderIndiv(Individu)
+    X <- (Y / (2^longIndiv) * (B - A)) + A
+    resultat <- -(X^2)
+    Renvoyer resultat
+Fin
+
+
+================================================================================
+Algorithme : croiserIndiv (Individu1 : Liste, Individu2 : Liste, pCroise : Réel)
+
+Données :
+- Individu1 : Liste (premier individu parent)
+- Individu2 : Liste (second individu parent)
+- pCroise   : Réel (probabilité d'échange pour chaque paire de bits)
+
+Résultat :
+Aucun (modifie directement Individu1 et Individu2 en échangeant aléatoirement leurs bits).
+
+Lexique :
+- aléatoire : Réel (nombre aléatoire tiré dans [0, 1])
+- tempBit   : Entier (variable temporaire servant à l'échange de deux bits)
+- tete1     : Liste (sauvegarde de la tête de Individu1)
+- tete2     : Liste (sauvegarde de la tête de Individu2)
+
+Algorithme :
+Début
+    tete1 <- Individu1
+    tete2 <- Individu2
+    TantQue !EstVide(Individu1) et !EstVide(Individu2) Faire
+        aléatoire <- ValeurAleatoireReel(0, 1)
+        Si aléatoire < pCroise Alors
+            tempBit <- Individu1.bit
+            Individu1.bit <- Individu2.bit
+            Individu2.bit <- tempBit
+        FinSi
+        Individu1 <- Individu1.suivant
+        Individu2 <- Individu2.suivant
+    FinTantQue
+Fin
+
+
+================================================================================
+Algorithme : qualiteIndivF2 (Individu : Liste, longIndiv : Entier, A : Réel, B : Réel) : Réel
+
+Données :
+- Individu  : Liste (individu à évaluer)
+- longIndiv : Entier (longueur en bits de l'individu)
+- A, B      : Réels (bornes de l'intervalle d'étude [A, B], avec A > 0)
+
+Résultat :
+- resultat : Réel (qualité de l'individu selon f2(X) = -ln(X))
+
+Lexique :
+- Y        : Entier (valeur décodée de l'individu)
+- X        : Réel (valeur transposée dans l'intervalle [A, B[)
+- resultat : Réel (valeur calculée de la fonction de qualité)
+
+Algorithme :
+Début
+    Y <- decoderIndiv(Individu)
+    X <- (Y / (2^longIndiv) * (B - A)) + A
+    resultat <- -ln(X)
+    Renvoyer resultat
+Fin
