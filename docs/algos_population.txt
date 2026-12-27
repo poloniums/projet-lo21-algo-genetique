@@ -1,0 +1,253 @@
+ALGORITHMES DU MODULE POPULATION
+
+Opérations abstraites sur les listes
+listeVide() : une liste sans élément
+estVide(L) : vrai si L ne contient aucun élément
+insérerTête(L, e) : L avec l'élément e ajouté au début
+tête(L) : le premier élément de L
+supprimerTête(L) : L sans son premier élément
+première(L) : la première position de L
+suivante(p) : la position qui suit p
+finListe : la position située après le dernier élément
+valeur(p) : l'élément situé à la position p
+remplacer(p, e) : met l'élément e à la position p
+échanger(p, q) : échange les éléments des positions p et q
+entierAléatoire(a, b) : un entier tiré au hasard entre a et b
+
+Dans les complexités : n = taillePop et m = longIndiv.
+
+================================================================
+1. initPopAleatoire
+
+Rôle : crée une population
+d'individus aléatoires.
+
+Lexique – Documentation
+pop : une Population, liste des individus créés
+taillePop : un entier > 0, le nombre d'individus à créer
+longIndiv : un entier > 0, le nombre de bits d'un individu
+i : un entier, variable d'itération
+
+Algorithme
+Résultat : pop
+Données : taillePop, longIndiv
+
+Principe
+pop0 = liste vide
+popi = popi-1 avec un nouvel individu aléatoire en tête
+
+Fonction initPopAleatoire (taillePop : Entier > 0, longIndiv : Entier > 0) : Population
+Début
+    pop ← listeVide()
+    Pour i de 1 à taillePop par pas de 1 faire
+        pop ← insérerTête(pop, initIndivIter(longIndiv))
+    Fait
+    initPopAleatoire ← pop
+Fin.
+
+Complexité : o(n x m)
+
+================================================================
+2. libererPop
+
+Rôle : libère la mémoire occupée
+par une population.
+
+Lexique – Documentation
+pop : une Population, la population à libérer
+indiv : un Individu, celui en cours de libération
+
+Algorithme
+Résultat : aucun
+Données : pop
+
+Procédure libererPop (pop : Population)
+Début
+    Tant que (non estVide(pop)) faire
+        indiv ← tête(pop)
+        pop ← supprimerTête(pop)
+        libererIndiv(indiv)
+    Fait
+Fin.
+
+Complexité : o(n x m)
+
+================================================================
+3. qualite
+
+Rôle : calcule la qualité d'un
+individu avec la fonction f1 ou f2.
+
+Lexique – Documentation
+indiv : un Individu, celui à évaluer
+longIndiv : un entier > 0, le nombre de bits d'un individu
+A, B : deux réels, les bornes de l'intervalle (A < B)
+numF : un entier, la fonction choisie (1 : f1, 2 : f2)
+
+Algorithme
+Résultat : la qualité de indiv, un réel
+Données : indiv, longIndiv, A, B, numF
+
+Fonction qualite (indiv : Individu, longIndiv : Entier > 0, A : Réel, B : Réel, numF : Entier) : Réel
+Début
+    Si (numF = 1) alors
+        qualite ← qualiteIndivF1(indiv, longIndiv, A, B)
+    sinon
+        qualite ← qualiteIndivF2(indiv, longIndiv, A, B)
+    FinSi
+Fin.
+
+Complexité : o(m)
+
+================================================================
+4. trierPopQuicksort
+
+Rôle : trie une population par
+qualité décroissante avec la méthode Quicksort.
+
+Lexique – Documentation
+pop : une Population, la population à trier
+longIndiv, A, B, numF : les paramètres de la fonction qualite
+debut : une position, le début de la zone à trier
+fin : une position, située juste après la zone à trier
+qPivot : un réel, la qualité du pivot
+sep : une position, celle du dernier individu meilleur que le pivot
+p : une position, celle de l'individu en cours d'examen
+
+Algorithme
+Résultat : pop triée
+Données : pop non triée, longIndiv, A, B, numF
+
+Principe
+Le pivot est le premier individu de la zone.
+Diviser : on place avant le pivot tous les individus meilleurs que lui.
+Régner : on trie de la même façon la zone avant et la zone après le pivot.
+Arrêt : une zone de 0 ou 1 individu est déjà triée.
+
+Fonction trierPopQuicksort (pop : Population, longIndiv : Entier > 0, A : Réel, B : Réel, numF : Entier) : Population
+Début
+    quicksortRec(première(pop), finListe, longIndiv, A, B, numF)
+    trierPopQuicksort ← pop
+Fin.
+
+Procédure quicksortRec (debut : Position, fin : Position, longIndiv : Entier > 0, A : Réel, B : Réel, numF : Entier)
+Début
+    Si (debut ≠ fin) ET (suivante(debut) ≠ fin) alors
+        qPivot ← qualite(valeur(debut), longIndiv, A, B, numF)
+        sep ← debut
+        p ← suivante(debut)
+        Tant que (p ≠ fin) faire
+            Si (qualite(valeur(p), longIndiv, A, B, numF) > qPivot) alors
+                sep ← suivante(sep)
+                échanger(sep, p)
+            FinSi
+            p ← suivante(p)
+        Fait
+        échanger(debut, sep)
+        quicksortRec(debut, sep, longIndiv, A, B, numF)
+        quicksortRec(suivante(sep), fin, longIndiv, A, B, numF)
+    FinSi
+Fin.
+
+Complexité : o(n x log(n)) calculs de qualité en moyenne, o(n²) au pire
+
+================================================================
+5. selectionnerPop
+
+Rôle : conserve les tSelect
+meilleurs individus et complète la population en les recopiant.
+Exemple avec tSelect = 4
+En entrée : 7 6 5 4 3 2 1
+En sortie : 7 6 5 4 7 6 5
+
+Lexique – Documentation
+pop : une Population triée par qualité décroissante
+tSelect : un entier, le nombre d'individus à conserver
+taillePop : un entier > 0, la taille de la population
+dest : une position, celle de l'individu à remplacer
+src : une position, celle de l'individu à recopier
+k : un entier, le nombre de copies depuis le dernier retour au début
+i : un entier, variable d'itération
+
+Algorithme
+Résultat : pop, de même taille
+Données : pop triée, tSelect, taillePop
+
+Fonction selectionnerPop (pop : Population, tSelect : Entier, taillePop : Entier > 0) : Population
+Début
+    Si (tSelect > 0) ET (tSelect < taillePop) alors
+        dest ← première(pop)
+        Pour i de 1 à tSelect par pas de 1 faire
+            dest ← suivante(dest)
+        Fait
+        src ← première(pop)
+        k ← 0
+        Tant que (dest ≠ finListe) faire
+            libererIndiv(valeur(dest))
+            remplacer(dest, copierIndiv(valeur(src)))
+            src ← suivante(src)
+            k ← k + 1
+            Si (k = tSelect) alors
+                src ← première(pop)
+                k ← 0
+            FinSi
+            dest ← suivante(dest)
+        Fait
+    FinSi
+    selectionnerPop ← pop
+Fin.
+
+Complexité : o(n x m)
+
+================================================================
+6. croiserPop
+
+Rôle : crée une population P2 en
+croisant deux à deux des individus tirés au hasard dans une population P1.
+
+Lexique – Documentation
+pop : une Population, la population de départ P1
+nouvelle : une Population, la population croisée P2
+taillePop : un entier > 0, la taille de P1 et de P2
+pCroise : un réel entre 0 et 1, la probabilité d'échanger deux bits
+nb : un entier, le nombre d'individus déjà placés dans P2
+e1, e2 : deux Individus, les copies à croiser
+r : un entier, le rang d'un individu (0 pour le premier)
+p : une position dans P1
+i : un entier, variable d'itération
+
+Algorithme
+Résultat : nouvelle
+Données : pop, taillePop, pCroise
+
+Fonction individuAuRang (pop : Population, r : Entier >= 0) : Individu
+Début
+    p ← première(pop)
+    Pour i de 1 à r par pas de 1 faire
+        p ← suivante(p)
+    Fait
+    individuAuRang ← valeur(p)
+Fin.
+
+Fonction croiserPop (pop : Population, taillePop : Entier > 0, pCroise : Réel) : Population
+Début
+    nouvelle ← listeVide()
+    nb ← 0
+    Tant que (nb < taillePop) faire
+        e1 ← copierIndiv(individuAuRang(pop, entierAléatoire(0, taillePop-1)))
+        e2 ← copierIndiv(individuAuRang(pop, entierAléatoire(0, taillePop-1)))
+        croiserIndiv(e1, e2, pCroise)
+        nouvelle ← insérerTête(nouvelle, e1)
+        nb ← nb + 1
+        Si (nb < taillePop) alors
+            nouvelle ← insérerTête(nouvelle, e2)
+            nb ← nb + 1
+        sinon
+            libererIndiv(e2)
+        FinSi
+    Fait
+    libererPop(pop)
+    croiserPop ← nouvelle
+Fin.
+
+Complexité : o(n² + n x m)
